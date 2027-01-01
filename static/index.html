@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeakCoach AI — Fluency &amp; Speech Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+
+    <!-- Header -->
+    <header class="no-print flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div>
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-indigo-400">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          LangGraph Parallel Studio
+        </div>
+        <h1 class="text-3xl font-bold tracking-tight text-white mt-1">SpeakCoach AI</h1>
+        <p class="text-sm text-slate-400">Timed speaking drills, instant speech telemetry, side-by-side rewrites, and printable coaching sheets.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="printBtn" onclick="window.print()" disabled
+          class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-medium border border-slate-700 transition">
+          Print Report Sheet
+        </button>
+      </div>
+    </header>
+
+    <!-- Configuration & Topic Card -->
+    <section class="no-print glass-card rounded-2xl p-6 space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label for="fieldSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Field</label>
+          <select id="fieldSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="Tech Interview" selected>Tech Interview</option>
+            <option value="UPSC">UPSC</option>
+            <option value="Sales Interview">Sales Interview</option>
+            <option value="Public Speaking">Public Speaking</option>
+          </select>
+        </div>
+        <div>
+          <label for="difficultySelect" class="block text-xs font-medium text-slate-400 mb-1.5">Difficulty</label>
+          <select id="difficultySelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="Easy">Easy</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </div>
+        <div>
+          <label for="durationSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Speaking Duration</label>
+          <select id="durationSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="30">30 seconds</option>
+            <option value="60" selected>60 seconds</option>
+            <option value="90">90 seconds</option>
+            <option value="120">120 seconds</option>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button id="newTopicBtn" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">
+            Get Random Topic
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-indigo-400 font-semibold">Active Prompt</div>
+          <p id="topicText" class="text-lg font-medium text-white mt-1">Click "Get Random Topic" to load a prompt.</p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div id="timerDisplay" class="text-2xl font-mono font-bold text-amber-300 bg-slate-950 px-4 py-2 rounded-xl border border-slate-800">
+            01:00
+          </div>
+          <button id="recordBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">
+            Start Recording
+          </button>
+          <button id="stopBtn" disabled class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm transition">
+            Stop
+          </button>
+        </div>
+      </div>
+
+      <p id="statusBanner" class="text-sm text-slate-400">Ready. Pick a topic and press Start Recording.</p>
+    </section>
+
+    <!-- Instant Telemetry Strip (appears right after transcription) -->
+    <section id="telemetrySection" class="hidden glass-card rounded-2xl p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-semibold text-white">Instant Speech Telemetry</h2>
+          <p class="text-xs text-slate-400">Computed immediately from Whisper word timestamps (zero LLM wait).</p>
+        </div>
+        <button id="evaluateBtn" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-sm transition">
+          Evaluate Speech (Parallel LangGraph)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="metric-box"><span class="metric-label">Pace (WPM)</span><span id="mWpm" class="metric-value">-</span></div>
+        <div class="metric-box"><span class="metric-label">Pace Rating</span><span id="mPace" class="metric-value text-base">-</span></div>
+        <div class="metric-box"><span class="metric-label">Filler Words</span><span id="mFillers" class="metric-value">-</span></div>
+        <div class="metric-box"><span class="metric-label">Max Pause</span><span id="mMaxPause" class="metric-value">-</span></div>
+        <div class="metric-box"><span class="metric-label">Repeated Words</span><span id="mRepeats" class="metric-value">-</span></div>
+        <div class="metric-box"><span class="metric-label">Total Words</span><span id="mWords" class="metric-value">-</span></div>
+      </div>
+
+      <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-4">
+        <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Original Transcript</div>
+        <p id="transcriptText" class="text-slate-100 leading-relaxed whitespace-pre-wrap"></p>
+      </div>
+    </section>
+
+    <!-- Full Persistent Evaluation & Printable Sheet -->
+    <section id="reportSection" class="hidden space-y-6">
+      <div class="glass-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <div id="reportMeta" class="text-xs uppercase tracking-wider text-indigo-400 font-semibold"></div>
+            <h2 id="reportTopic" class="text-xl font-bold text-white mt-1"></h2>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-400 uppercase">Overall Score</div>
+            <div id="overallScore" class="text-4xl font-extrabold text-emerald-400">-</div>
+          </div>
+        </div>
+
+        <!-- 4 Parallel Parameter Scores -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="score-card">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400 uppercase">Grammar</span>
+              <span id="scoreGrammar" class="text-xl font-bold text-white">-</span>
+            </div>
+            <p id="summaryGrammar" class="text-xs text-slate-300 mt-2"></p>
+          </div>
+          <div class="score-card">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400 uppercase">Articulation</span>
+              <span id="scoreArticulation" class="text-xl font-bold text-white">-</span>
+            </div>
+            <p id="summaryArticulation" class="text-xs text-slate-300 mt-2"></p>
+          </div>
+          <div class="score-card">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400 uppercase">Content</span>
+              <span id="scoreContent" class="text-xl font-bold text-white">-</span>
+            </div>
+            <p id="summaryContent" class="text-xs text-slate-300 mt-2"></p>
+          </div>
+          <div class="score-card">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400 uppercase">Vocabulary</span>
+              <span id="scoreVocabulary" class="text-xl font-bold text-white">-</span>
+            </div>
+            <p id="summaryVocabulary" class="text-xs text-slate-300 mt-2"></p>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Diff Table -->
+        <div>
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300 mb-3">Side-by-Side Improvements</h3>
+          <div id="diffsContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- Tone Selector + AI Improved Rewrite + Read Aloud -->
+        <div class="rounded-2xl bg-slate-900 border border-indigo-500/30 p-5 space-y-4">
+          <div class="no-print flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <label for="toneSelect" class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">AI Rewrite Tone</label>
+              <select id="toneSelect" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                <option value="natural">Natural &amp; Fluent</option>
+                <option value="interview" selected>Interview-Sharp</option>
+                <option value="formal">Formal / Essay-Grade</option>
+                <option value="persuasive">Persuasive / Sales</option>
+              </select>
+              <button id="rewriteBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">
+                Update Tone
+              </button>
+            </div>
+            <button id="readAloudBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
+              Read Aloud (TTS)
+            </button>
+          </div>
+          <p id="improvedSpeechText" class="text-base text-emerald-100 leading-relaxed whitespace-pre-wrap"></p>
+          <audio id="ttsAudio" controls class="hidden w-full mt-2"></audio>
+        </div>
+
+        <!-- Printable Original Transcript Copy -->
+        <div class="rounded-xl bg-slate-900/60 border border-slate-800 p-4">
+          <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1">Original Speech Snapshot</div>
+          <p id="reportOriginalText" class="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap"></p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+.glass-card {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(51, 65, 85, 0.75);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.65);
+}
+
+.metric-box {
+  background: rgba(2, 6, 23, 0.75);
+  border: 1px solid rgba(30, 41, 59, 0.9);
+  border-radius: 0.9rem;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.metric-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.metric-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.score-card {
+  background: rgba(2, 6, 23, 0.7);
+  border: 1px solid rgba(51, 65, 85, 0.8);
+  border-radius: 0.95rem;
+  padding: 1rem;
+}
+
+.diff-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  border-radius: 0.9rem;
+  padding: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .diff-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filler-pill {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 0.35rem;
+  padding: 0.05rem 0.32rem;
+  font-weight: 600;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .glass-card,
+  .score-card,
+  .diff-row,
+  .metric-box {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  #improvedSpeechText,
+  #reportOriginalText,
+  #overallScore,
+  #scoreGrammar,
+  #scoreArticulation,
+  #scoreContent,
+  #scoreVocabulary {
+    color: #0f172a !important;
+  }
+}
